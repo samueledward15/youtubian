@@ -4,7 +4,18 @@ const $ = i => document.getElementById(i), $$ = (s, r = document) => [...r.query
 const tour = $('tour'), scs = $$('.sc', tour), N = scs.length, mas = $('mas'), cv = mas.querySelector('.cv'), ring = $('ring');
 const now = () => performance.now() / 1000, use = i => `<svg class="i"><use href="#i-${i}"/></svg>`;
 let cur = -1, on = false, busy = false, auto = false, t0 = 0, held = 0, sound = false, rq = ['asm', 0];
-const hit = n => sound && Z.snd(n);
+// sound: one switch for the music bed (looped, low) and the effects on top of it
+const AC = window.AudioContext || window.webkitAudioContext, BED = .3, FX = .55, LOOP = 56.4014; let ac, bed, bus, buf = {};
+const load = n => buf[n] ??= fetch(`sfx/${n}`).then(r => r.arrayBuffer()).then(b => new Promise((y, x) => ac.decodeAudioData(b, y, x))).catch(() => { delete buf[n]; });
+const fade = v => { if (!ac) return; const g = bed.gain, n = ac.currentTime; g.cancelScheduledValues(n); g.setValueAtTime(g.value, n); g.linearRampToValueAtTime(v, n + (v ? 1.4 : .5)); };
+async function music() {
+ if (!AC) return; if (!ac) { ac = new AC(); bed = ac.createGain(); bed.gain.value = 0; bed.connect(ac.destination); bus = ac.createGain(); bus.gain.value = FX; bus.connect(ac.destination); }
+ ac.resume(); const b = await load('music.mp3'); if (!b) return;
+ if (!bed.src) { const s = bed.src = ac.createBufferSource(); s.buffer = b; s.loop = true; s.loopStart = .5; s.loopEnd = .5 + LOOP; s.connect(bed); s.start(0, .5); ['swish', 'pop', 'ding', 'thud'].forEach(n => load(n + '.wav')); }
+ fade(sound && on && !document.hidden ? BED : 0);
+}
+const hit = async n => { if (!sound || !ac) return; const b = await load(n + '.wav'); if (!b) return; const s = ac.createBufferSource(); s.buffer = b; s.connect(bus); s.start(); };
+document.addEventListener('visibilitychange', () => ac && fade(sound && on && !document.hidden ? BED : 0));
 
 // backgrounds
 const setBg = (s, f) => { s.classList.toggle('grid9', f == 'grid'); if (f == 'grid') return; const big = /^(print|rays)/.test(f), z = { c: '620px', t: '300px', w: '1000px', p: '260px', z: '260px', s: '420px' }[f[0]]; s.style.setProperty('--bgi', `url(${new URL(`patterns/${f}.svg`, document.baseURI)})`); s.style.setProperty('--bgs', big ? 'cover' : z); };
@@ -63,7 +74,7 @@ let ft = 0; const font = i => { ft = i; const w = $('tword'), [n, x, d] = FONTS[
 $('tfonts').innerHTML = FONTS.map(f => `<button><span class="ltr">${f[0]}</span></button>`).join(''); $('tfonts').onclick = e => { const b = e.target.closest('button'); if (b) { play(false); held = 1; font([...$('tfonts').children].indexOf(b)); hit('pop'); } };
 const pat = i => { const f = Z.PATS[i][1]; setBg(scs[5], f); press($('tpats'), $('tpats').children[i]); };
 $('tpats').innerHTML = Z.PATS.map(p => `<button aria-label="${p[2]}" title="${p[2]}" style="background-image:url(patterns/${p[1]}.webp)"></button>`).join(''); $('tpats').onclick = e => { const i = [...$('tpats').children].indexOf(e.target); if (i >= 0) { play(false); held = 1; pat(i); act('wow'); hit('pop'); } };
-$('tboard').innerHTML = [['frame-polaroid', 24, 30, 40, -8], ['obj-popcorn', 24, 26, 21, 6], ['obj-folder', 72, 24, 32, 7], ['stamp-must', 60, 88, 44, -5], ['lens', 50, 54, 32, 0], ['obj-coin', 88, 52, 19, 10], ['obj-mic', 12, 72, 22, -10], ['obj-camera', 80, 74, 25, -7], ['obj-question', 46, 12, 20, -6], ['obj-bulb', 90, 12, 18, 9], ['obj-heart', 32, 84, 17, -12], ['obj-cap', 7, 44, 20, 8], ['tag-movies', 30, 60, 24, 4]].map(([f, x, y, w, r], i) => `<img src="elements/png/${f}.png" alt="" draggable="false" style="--x:${x};--y:${y};--w:${w};--r:${r}deg;--i:${i}">`).join('');
+$('tboard').innerHTML = [['frame-polaroid', 22, 28, 38, -8], ['obj-popcorn', 22, 24, 20, 6], ['obj-folder', 70, 22, 30, 7], ['lens', 50, 50, 30, 0], ['stamp-must', 53, 90, 42, -5], ['obj-coin', 90, 47, 17, 10], ['obj-mic', 11, 69, 21, -10], ['obj-camera', 85, 73, 23, -7], ['obj-question', 45, 11, 18, -6], ['obj-bulb', 91, 13, 17, 9], ['obj-heart', 18, 92, 15, -12], ['obj-cap', 9, 45, 17, 8], ['tag-movies', 31, 70, 22, 4]].map(([f, x, y, w, r], i) => `<img src="elements/png/${f}.png" alt="" draggable="false" style="--x:${x};--y:${y};--w:${w};--r:${r}deg;--i:${i}">`).join('');
 { let g; const b = $('tboard'); b.onpointerdown = e => { if (e.target == b) return; e.preventDefault(); play(false); g = { el: e.target, x: e.clientX, y: e.clientY, dx: +e.target.dataset.x || 0, dy: +e.target.dataset.y || 0 }; b.append(g.el); g.el.style.animation = 'none'; g.el.classList.add('drag'); b.setPointerCapture(e.pointerId); hit('pop'); };
  b.onpointermove = e => { if (!g) return; const x = g.dx + e.clientX - g.x, y = g.dy + e.clientY - g.y; g.el.dataset.x = x; g.el.dataset.y = y; g.el.style.setProperty('--dx', x + 'px'); g.el.style.setProperty('--dy', y + 'px'); };
  b.onpointerup = b.onpointercancel = () => { if (g) { g.el.classList.remove('drag'); hit('thud'); g = 0; } }; }
@@ -78,14 +89,17 @@ setInterval(() => { if (!on || busy || held || still || document.hidden) return;
 // controls
 $('pins').innerHTML = scs.map((s, i) => `<button aria-label="${Z.ar(i + 1)}. ${s.querySelector('.kick').textContent}" title="${s.querySelector('.kick').textContent.replace(/^[٠-٩\d]+/, '')}"><i>${Z.ar(i + 1)}</i></button>`).join('');
 $('pins').onclick = e => { const b = e.target.closest('button'); b && go([...$('pins').children].indexOf(b)); };
-$('tnext').onclick = () => go(cur + 1); $('tprev').onclick = () => go(cur - 1); $('tplay').onclick = () => play(!auto);
-$$('[data-go]').forEach(b => b.onclick = () => go(+b.dataset.go));
-const snd = () => { $('tsnd').innerHTML = use(sound ? 'snd' : 'mute'); $('tsnd').setAttribute('aria-pressed', sound); }; snd(); $('tsnd').onclick = () => { sound = !sound; snd(); hit('ding'); };
+$('tnext').onclick = () => go(cur + 1); $('tprev').onclick = () => go(cur - 1); $('tplay').onclick = () => { if (!auto && !sound && wants()) setSound(true); play(!auto); };
+$$('[data-go]').forEach(b => b.onclick = () => { if (!sound && wants()) setSound(true); go(+b.dataset.go); });
+const snd = () => { $('tsnd').innerHTML = use(sound ? 'snd' : 'mute'); $('tsnd').setAttribute('aria-pressed', sound); };
+const setSound = (v, keep) => { sound = v; snd(); if (keep) try { localStorage.zySound = v ? 1 : 0; } catch {} if (v) music(); else fade(0); };
+snd(); $('tsnd').onclick = () => { setSound(!sound, 1); hit('ding'); };
+const wants = () => { try { return localStorage.zySound != '0'; } catch { return true; } }; // starting the tour starts the music, unless it was muted before
 addEventListener('keydown', e => { if (!on || e.ctrlKey || e.metaKey || e.altKey) return; const f = rtl ? 'ArrowLeft' : 'ArrowRight', p = rtl ? 'ArrowRight' : 'ArrowLeft'; if (e.key == f || e.key == 'PageDown' || e.key == 'ArrowDown') go(cur + 1); if (e.key == p || e.key == 'PageUp' || e.key == 'ArrowUp') go(cur - 1); });
 let wl = 0; tour.addEventListener('wheel', e => { if (e.target.closest('#treact') || e.ctrlKey) return; const n = Date.now(); if (Math.abs(e.deltaY) + Math.abs(e.deltaX) < 12 || n - wl < 900) return; wl = n; go(cur + (e.deltaY > 0 || (!e.deltaY && (e.deltaX > 0) != rtl) ? 1 : -1)); }, { passive: true });
 let sw; tour.addEventListener('pointerdown', e => sw = e.target.closest('.board,.chips,.pins,a') ? 0 : [e.clientX, e.clientY]); tour.addEventListener('pointerup', e => { if (!sw) return; const x = e.clientX - sw[0], y = e.clientY - sw[1]; sw = 0; if (Math.abs(x) > 60 && Math.abs(x) > Math.abs(y) * 1.5) go(cur + ((x > 0) == rtl ? 1 : -1)); }); tour.style.touchAction = 'pan-y';
 new ResizeObserver(() => on && cur >= 0 && !busy && place(1)).observe(tour);
 
-window.tourShow = v => { tour.hidden = !v; if (v && !R) R = reactMount(rb, 'rig/', 'a/'); const was = on; on = v; if (!v) { play(false); $('tvid').pause(); return; } const i = Math.min(N, +(location.hash.match(/-(\d+)/) || [, 1])[1]) - 1; if (cur < 0 || was || i) go(i); else { act(REST[cur]); if (scs[cur].dataset.sc == 'chan') $('tvid').play().catch(() => {}); } if (!was) { requestAnimationFrame(frame); requestAnimationFrame(() => place(1)); } };
+window.tourShow = v => { tour.hidden = !v; if (v && !R) R = reactMount(rb, 'rig/', 'a/'); const was = on; on = v; if (!v) { play(false); fade(0); $('tvid').pause(); return; } if (sound) music(); const i = Math.min(N, +(location.hash.match(/-(\d+)/) || [, 1])[1]) - 1; if (cur < 0 || was || i) go(i); else { act(REST[cur]); if (scs[cur].dataset.sc == 'chan') $('tvid').play().catch(() => {}); } if (!was) { requestAnimationFrame(frame); requestAnimationFrame(() => place(1)); } };
 play(false); if (document.body.classList.contains('touring')) tourShow(true); document.fonts.ready.then(() => on && !busy && place(1));
 }

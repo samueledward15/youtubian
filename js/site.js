@@ -116,7 +116,7 @@ function show() {
  if (window.tourShow) tourShow(tour);
  $$('[data-page]').forEach(s => s.hidden = s.dataset.page != id); $$('#nav a').forEach(a => a.hash == '#' + id ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
  const n = FLOW.findIndex(p => p[0] == id), p = FLOW[n]; document.title = id == 'tour' || id == 'home' ? T('هوية اليوتيوبي') : `${p[1]} · ${T('هوية اليوتيوبي')}`;
- menu(false); if (tour) return; scrollTo(0, 0); rt0 = ct0 = now(); if (id == 'channel') $('ban').play().catch(() => {});
+ document.title = document.title.replace('\u2060', ''); menu(false); if (tour) return; scrollTo(0, 0); rt0 = ct0 = now(); if (id == 'channel') $('ban').play().catch(() => {});
  const nx = FLOW[n + 1]; $('pager').innerHTML = nx ? `<a href="#${nx[0]}"><small>${T('اللي بعده')}</small><b>${nx[1]}</b><svg class="i"><use href="#i-next"/></svg></a>` : `<a href="#tour"><small>${T('خلصت الدليل')}</small><b>${T('عيد الجولة')}</b><svg class="i"><use href="#i-next"/></svg></a>`;
  const s = document.querySelector(`[data-page="${id}"]`); if (!still) s.animate([{ opacity: 0, transform: 'translateY(22px)' }, { opacity: 1, transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.2,.8,.3,1)' }); reveal(s);
 }

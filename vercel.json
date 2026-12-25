@@ -1,0 +1,1 @@
+{"cleanUrls":true,"headers":[{"source":"/(media|patterns|elements|social|rig|a)/(.*)","headers":[{"key":"Cache-Control","value":"public, max-age=86400"}]}]}

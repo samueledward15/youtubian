@@ -1,9 +1,10 @@
 // The tour: 12 scenes, one mascot that travels between them, and a lens wipe on every cut
 {
 const $ = i => document.getElementById(i), $$ = (s, r = document) => [...r.querySelectorAll(s)], Z = window.ZY, still = Z.still, rtl = !EN;
+const EMB = new URLSearchParams(location.search).has('embed'); // shown inside another page
 const tour = $('tour'), scs = $$('.sc', tour), N = scs.length, mas = $('mas'), cv = mas.querySelector('.cv'), ring = $('ring');
 const now = () => performance.now() / 1000, use = i => `<svg class="i"><use href="#i-${i}"/></svg>`;
-let cur = -1, on = false, busy = false, auto = false, t0 = 0, held = 0, sound = false, rq = ['asm', 0];
+let seen = true, cur = -1, on = false, busy = false, auto = false, t0 = 0, held = 0, sound = false, rq = ['asm', 0];
 // sound: one switch for the music bed (looped, low) and the effects on top of it
 const AC = window.AudioContext || window.webkitAudioContext, BED = .3, FX = .55, LOOP = 56.4014; let ac, bed, bus, buf = {};
 const load = n => buf[n] ??= fetch(`sfx/${n}`).then(r => r.arrayBuffer()).then(b => new Promise((y, x) => ac.decodeAudioData(b, y, x))).catch(() => { delete buf[n]; });
@@ -12,10 +13,10 @@ async function music() {
  if (!AC) return; if (!ac) { ac = new AC(); bed = ac.createGain(); bed.gain.value = 0; bed.connect(ac.destination); bus = ac.createGain(); bus.gain.value = FX; bus.connect(ac.destination); }
  ac.resume(); const b = await load('music.mp3'); if (!b) return;
  if (!bed.src) { const s = bed.src = ac.createBufferSource(); s.buffer = b; s.loop = true; s.loopStart = .5; s.loopEnd = .5 + LOOP; s.connect(bed); s.start(0, .5); ['swish', 'pop', 'ding', 'thud'].forEach(n => load(n + '.wav')); }
- fade(sound && on && !document.hidden ? BED : 0);
+ fade(sound && on && seen && !document.hidden ? BED : 0);
 }
 const hit = async n => { if (!sound || !ac) return; const b = await load(n + '.wav'); if (!b) return; const s = ac.createBufferSource(); s.buffer = b; s.connect(bus); s.start(); };
-document.addEventListener('visibilitychange', () => ac && fade(sound && on && !document.hidden ? BED : 0));
+document.addEventListener('visibilitychange', () => ac && fade(sound && on && seen && !document.hidden ? BED : 0));
 
 // backgrounds
 const setBg = (s, f) => { s.classList.toggle('grid9', f == 'grid'); if (f == 'grid') return; const big = /^(print|rays)/.test(f), z = { c: '620px', t: '300px', w: '1000px', p: '260px', z: '260px', s: '420px' }[f[0]]; s.style.setProperty('--bgi', `url(${new URL(`patterns/${f}.svg`, document.baseURI)})`); s.style.setProperty('--bgs', big ? 'cover' : z); };
@@ -96,10 +97,15 @@ const setSound = (v, keep) => { sound = v; snd(); if (keep) try { localStorage.z
 snd(); $('tsnd').onclick = () => { setSound(!sound, 1); hit('ding'); };
 const wants = () => { try { return localStorage.zySound != '0'; } catch { return true; } }; // starting the tour starts the music, unless it was muted before
 addEventListener('keydown', e => { if (!on || e.ctrlKey || e.metaKey || e.altKey) return; const f = rtl ? 'ArrowLeft' : 'ArrowRight', p = rtl ? 'ArrowRight' : 'ArrowLeft'; if (e.key == f || e.key == 'PageDown' || e.key == 'ArrowDown') go(cur + 1); if (e.key == p || e.key == 'PageUp' || e.key == 'ArrowUp') go(cur - 1); });
-let wl = 0; tour.addEventListener('wheel', e => { if (e.target.closest('#treact') || e.ctrlKey) return; const n = Date.now(); if (Math.abs(e.deltaY) + Math.abs(e.deltaX) < 12 || n - wl < 900) return; wl = n; go(cur + (e.deltaY > 0 || (!e.deltaY && (e.deltaX > 0) != rtl) ? 1 : -1)); }, { passive: true });
+let wl = 0; EMB || tour.addEventListener('wheel', e => { if (e.target.closest('#treact') || e.ctrlKey) return; const n = Date.now(); if (Math.abs(e.deltaY) + Math.abs(e.deltaX) < 12 || n - wl < 900) return; wl = n; go(cur + (e.deltaY > 0 || (!e.deltaY && (e.deltaX > 0) != rtl) ? 1 : -1)); }, { passive: true });
 let sw; tour.addEventListener('pointerdown', e => sw = e.target.closest('.board,.chips,.pins,a') ? 0 : [e.clientX, e.clientY]); tour.addEventListener('pointerup', e => { if (!sw) return; const x = e.clientX - sw[0], y = e.clientY - sw[1]; sw = 0; if (Math.abs(x) > 60 && Math.abs(x) > Math.abs(y) * 1.5) go(cur + ((x > 0) == rtl ? 1 : -1)); }); tour.style.touchAction = 'pan-y';
 new ResizeObserver(() => on && cur >= 0 && !busy && place(1)).observe(tour);
 
 window.tourShow = v => { tour.hidden = !v; if (v && !R) R = reactMount(rb, 'rig/', 'a/'); const was = on; on = v; if (!v) { play(false); fade(0); $('tvid').pause(); return; } if (sound) music(); const i = Math.min(N, +(location.hash.match(/-(\d+)/) || [, 1])[1]) - 1; if (cur < 0 || was || i) go(i); else { act(REST[cur]); if (scs[cur].dataset.sc == 'chan') $('tvid').play().catch(() => {}); } if (!was) { requestAnimationFrame(frame); requestAnimationFrame(() => place(1)); } };
+if (EMB) {
+ document.body.classList.add('embed');
+ $$('a[href^="#"]', tour).forEach(a => { const u = new URL(location.href); u.searchParams.delete('embed'); u.hash = a.hash; a.href = u; a.target = '_blank'; a.rel = 'noopener'; });
+ new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (!seen && auto) play(false); if (ac) fade(sound && on && seen && !document.hidden ? BED : 0); }, { threshold: .15 }).observe(tour);
+}
 play(false); if (document.body.classList.contains('touring')) tourShow(true); document.fonts.ready.then(() => on && !busy && place(1));
 }

@@ -1,0 +1,29 @@
+K='#2E0E07';R='#E30E0E';C='#FFF6EC';P='#B67D52';F='#E7C9A6';G='#F5B731';B='#5A3829';W='#fff';D='#A30A0F'
+def st(out,det='',f=R):
+    """out: list of (svg shape without paint, fill); shadow is the same silhouette pushed down"""
+    sh=''.join(f'<{s} fill="{K}" stroke="{K}"/>' for s,_ in out);o=''.join(f'<{s} fill="{c}" stroke="{K}"/>' for s,c in out)
+    return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 124" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"><g transform="translate(0 6)">{sh}</g>{o}<g fill="none" stroke="{K}" stroke-width="5">{det}</g></svg>'
+S=dict(
+folder=st([('path d="M12 30a8 8 0 0 1 8-8h26l11 12h43a8 8 0 0 1 8 8v52a8 8 0 0 1-8 8H20a8 8 0 0 1-8-8z"',P),('rect x="24" y="30" width="72" height="50" rx="4" transform="rotate(-3 60 55)"',W),('path d="M12 50a6 6 0 0 1 6-6h84a6 6 0 0 1 6 6v44a8 8 0 0 1-8 8H20a8 8 0 0 1-8-8z"',F)],f'<rect x="40" y="60" width="40" height="24" rx="4" fill="{R}"/><path d="M52 67h16l-16 10h16" stroke="#fff" stroke-width="4"/>'),
+envelope=st([('rect x="12" y="26" width="96" height="70" rx="9"',C)],f'<path d="M15 31l38 34a10 10 0 0 0 14 0l38-34M16 92l28-27M104 92L76 65"/><circle cx="60" cy="70" r="11" fill="{R}"/>'),
+question=st([('path d="M24 16h72a12 12 0 0 1 12 12v46a12 12 0 0 1-12 12H62L40 106V86H24a12 12 0 0 1-12-12V28a12 12 0 0 1 12-12z"',R)],'<path d="M73 38C70 27 48 28 47 41C46 53 61 51 61 62M61 73v.2" stroke="#fff" stroke-width="10"/>'),
+coin=st([('circle cx="60" cy="58" r="46"',G)],f'<circle cx="60" cy="58" r="34" stroke-width="4"/><path d="M45 47C55 40 66 46 76 47C58 49 47 57 49 66C51 78 66 79 75 74M62 63v.2" stroke-width="7"/>'),
+clock=st([('circle cx="60" cy="58" r="46"',W)],f'<path d="M60 20v5M60 91v5M22 58h5M93 58h5"/><path d="M60 58V34" stroke-width="8"/><path d="M60 58l17 12" stroke="{R}" stroke-width="7"/><circle cx="60" cy="58" r="4" fill="{K}"/>'),
+bulb=st([('path d="M60 10a35 35 0 0 1 21 63c-4 3-5 7-5 11H44c0-4-1-8-5-11A35 35 0 0 1 60 10z"',G),('path d="M44 84h32v13a8 8 0 0 1-8 8H52a8 8 0 0 1-8-8z"',B)],'<path d="M45 94h30M50 48l10 9 10-9M60 57v25"/>'),
+camera=st([('path d="M38 28l7-12h30l7 12h16a10 10 0 0 1 10 10v50a10 10 0 0 1-10 10H22a10 10 0 0 1-10-10V38a10 10 0 0 1 10-10z"',R),('circle cx="60" cy="62" r="25"',C)],f'<circle cx="60" cy="62" r="13" fill="{B}"/><path d="M54 57l3-3" stroke="#fff"/><circle cx="96" cy="42" r="2.5" fill="{K}"/>'),
+mic=st([('rect x="40" y="8" width="40" height="62" rx="20"',R)],f'<path d="M41 28h16M41 42h16M79 28H63M79 42H63" stroke="{K}" stroke-width="4"/><path d="M27 52c0 20 14 31 33 31s33-11 33-31M60 83v18M40 104h40" stroke-width="7"/>'),
+clapper=st([('path d="M14 48h92v46a8 8 0 0 1-8 8H22a8 8 0 0 1-8-8z"',C),('path d="M13 32L98 10l5 18-86 22z"',B)],f'<path d="M30 28l12 15M52 22l12 15M74 16l12 15" stroke="#FFF6EC" stroke-width="8" stroke-linecap="butt"/><path d="M13 32L98 10l5 18-86 22z"/><rect x="50" y="63" width="7" height="24" rx="2" fill="{R}" stroke="none"/><rect x="63" y="63" width="7" height="24" rx="2" fill="{R}" stroke="none"/>'),
+popcorn=st([('path d="M24 46C12 40 18 22 32 26C34 10 54 8 60 18C66 8 86 10 88 26C102 22 108 40 96 46z"',C),('path d="M20 44h80l-11 54a7 7 0 0 1-7 6H38a7 7 0 0 1-7-6z"',R)],'<path d="M41 47l5 54M79 47l-5 54" stroke="#FFF6EC" stroke-width="11" stroke-linecap="butt"/><path d="M20 44h80l-11 54a7 7 0 0 1-7 6H38a7 7 0 0 1-7-6zM40 30l5 4M72 27l-3 6"/>'),
+book=st([('path d="M60 28C46 17 26 17 11 22v72c15-5 35-5 49 6c14-11 34-11 49-6V22C94 17 74 17 60 28z"',W)],f'<path d="M60 28v71M25 40c8-1 16 0 23 4M25 56c8-1 16 0 23 4"/><path d="M72 44c7-4 15-5 23-4M72 60c7-4 15-5 23-4" stroke="{R}"/>'),
+chart=st([('rect x="12" y="66" width="24" height="36" rx="5"',F),('rect x="48" y="44" width="24" height="58" rx="5"',P),('rect x="84" y="20" width="24" height="82" rx="5"',R)],''),
+warning=st([('path d="M52 17a9 9 0 0 1 16 0l40 70a9 9 0 0 1-8 14H20a9 9 0 0 1-8-14z"',G)],'<path d="M60 42v24" stroke-width="11"/><path d="M60 84v.2" stroke-width="12"/>'),
+phone=st([('rect x="30" y="8" width="60" height="98" rx="12"',K),('rect x="37" y="18" width="46" height="74" rx="4"',C)],f'<rect x="43" y="26" width="34" height="22" rx="4" fill="{R}" stroke-width="4"/><path d="M45 60h30M45 71h20" stroke="{P}"/>'),
+headphones=st([('path d="M14 66a46 46 0 0 1 92 0h-13a33 33 0 0 0-66 0z"',B),('rect x="11" y="60" width="27" height="42" rx="11"',R),('rect x="82" y="60" width="27" height="42" rx="11"',R)],'<path d="M25 73v16M95 73v16" stroke="#fff"/>'),
+cap=st([('path d="M20 74C14 40 36 18 60 18s46 22 40 56z"',P),('path d="M8 82C24 64 96 64 112 82C104 98 80 88 60 88S16 98 8 82z"',B)],f'<path d="M60 19v50M38 25c-6 12-9 28-9 45M82 25c6 12 9 28 9 45M22 48c22-9 54-9 76 0" stroke="{B}" stroke-width="4"/><circle cx="60" cy="16" r="6" fill="{B}"/>'),
+bow=st([('path d="M60 58L16 30c-7-3-8 6-7 14v30c-1 8 2 16 9 12z"',R),('path d="M60 58l44-28c7-3 8 6 7 14v30c1 8-2 16-9 12z"',R),('rect x="46" y="42" width="28" height="32" rx="9"',D)],'<path d="M24 50l16 6M24 68l16-5M96 50l-16 6M96 68l-16-5"/>'),
+heart=st([('path d="M60 102C28 80 10 62 12 42C14 18 46 12 60 34C74 12 106 18 108 42C110 62 92 80 60 102z"',R)],'<path d="M28 42c1-7 5-11 11-12" stroke="#fff" stroke-width="7"/>'),
+star=st([('path d="M60 10l15 31 34 5-25 24 6 34-30-16-30 16 6-34L11 46l34-5z"',G)],'<path d="M46 60l10 10 20-21" stroke-width="8"/>'),
+pin=st([('path d="M57 60h6l-3 46z"',F),('circle cx="60" cy="38" r="28"',R)],'<path d="M46 32c2-6 6-8 11-9" stroke="#fff" stroke-width="6"/>'),
+lock=st([('path d="M34 54V36a26 26 0 0 1 52 0v18H73V37a13 13 0 0 0-26 0v17z"',F),('rect x="20" y="52" width="80" height="52" rx="10"',R)],f'<circle cx="60" cy="73" r="7" fill="{K}"/><path d="M60 78v11" stroke-width="7"/>'),
+flag=st([('path d="M28 18c20-12 34 10 62 0v42c-28 10-42-12-62 0z"',R),('rect x="20" y="10" width="9" height="96" rx="4"',B)],'<rect x="50" y="27" width="6" height="20" rx="2" fill="#fff" stroke="none"/><rect x="62" y="29" width="6" height="20" rx="2" fill="#fff" stroke="none"/>'),
+)

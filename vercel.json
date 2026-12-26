@@ -1,10 +1,47 @@
 {
   "cleanUrls": true,
   "redirects": [
-    { "source": "/:path*", "has": [{ "type": "host", "value": "youtubian.samueledward.com" }], "destination": "https://z-youtubian.samueledward.com/brand/:path*", "permanent": false }
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "youtubian.samueledward.com"
+        }
+      ],
+      "destination": "https://z-youtubian.samueledward.com/brand/",
+      "permanent": false
+    },
+    {
+      "source": "/:path+",
+      "has": [
+        {
+          "type": "host",
+          "value": "youtubian.samueledward.com"
+        }
+      ],
+      "destination": "https://z-youtubian.samueledward.com/brand/:path+",
+      "permanent": false
+    }
   ],
   "headers": [
-    { "source": "/brand/(media|patterns|elements|social|rig|a)/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=86400" }] },
-    { "source": "/img/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=86400" }] }
+    {
+      "source": "/brand/(media|patterns|elements|social|rig|a)/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=86400"
+        }
+      ]
+    },
+    {
+      "source": "/img/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=86400"
+        }
+      ]
+    }
   ]
 }

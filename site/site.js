@@ -21,27 +21,11 @@ const q=$('#q');if(q){const res=$('#res'),rest=$('#hm2'),rh=$('#rh');
  q.oninput=run;$('#sf').onsubmit=e=>{e.preventDefault();run();if(!res.hidden)res.scrollIntoView()};
  let last=-1;$('#rnd').onclick=()=>{let i;do i=Math.floor(Math.random()*cards.length);while(i==last);last=i;cards.forEach((c,j)=>c.hidden=j!=i);q.value='';show(true,'اتفرج على دي',1);res.scrollIntoView()};
  $('#clr').onclick=()=>{q.value='';show(false);q.focus({preventScroll:true});scrollTo(0,0)};
- // ---- الجولة
- const T=[['','smart','أهلًا، أنا اليوتيوبي','بدوّر في يوتيوب مكانك. تعالى أوريك المكان في أقل من دقيقة.'],
- ['search','search','دوّر من هنا','اكتب اللي في دماغك بأي كلمة: «مرتبي»، «ألماني»، «أفلام».'],
- ['random','wow','محتار؟','دوس هنا وأنا أختارلك ترشيح واحد. مش عاجبك؟ دوس تاني.'],
- ['channels','win','القنوات','أهم رف. كل قناة مكتوب عليها تناسب مين وليه.'],
- ['videos','love','لازم تتفرج عليها','فيديوهات بعينها. لو معاك ربع ساعة، ابدأ من هنا.'],
- ['playlists','smart','بلايليستات وكورسات','كورسات كاملة ببلاش، من بايثون MIT لحد الألماني.'],
- ['fields','think','أو امشي بالمجال','كل مجال فيه قنواته وفيديوهاته وكورساته في صفحة واحدة.'],
- ['own','smart','ودي حاجتنا إحنا','كورس الفلوس من الصفر، والحاسبة اللي بتوريك أثر التضخم.'],
- ['brand','wow','وده أنا','وشوشي وألواني وكل هوية القناة. دوس على أي وش وشوف.'],
- ['ask','love','ناقصك حاجة؟','اطلبها مني وأفتحلك قضية. يلا، إنت اتفرج.']];
- let d,ring,i,from;
- const tgt=()=>T[i][0]&&$(`[data-tour="${T[i][0]}"]`);
- const place=()=>{if(!d)return;const t=tgt(),W=innerWidth,H=innerHeight,b=d.querySelector('.jb');if(!t){ring.style.cssText=`left:${W/2}px;top:${H/2}px;width:0;height:0;border-color:transparent`;b.style.cssText=`left:${(W-b.offsetWidth)/2}px;top:${(H-b.offsetHeight)/2}px`;return}
-  const r=t.getBoundingClientRect(),p=10,x=Math.max(6,r.left-p),y=Math.max(6,r.top-p),x2=Math.min(W-6,r.right+p),y2=Math.min(H-6,r.bottom+p);ring.style.cssText=`left:${x}px;top:${y}px;width:${x2-x}px;height:${y2-y}px`;
-  const bw=b.offsetWidth,bh=b.offsetHeight;let top=y2+18;if(top+bh>H-10)top=y-bh-18;if(top<10)top=H-bh-12;b.style.cssText=`left:${Math.min(W-bw-10,Math.max(10,(x+x2-bw)/2))}px;top:${top}px`};
- const go=n=>{i=n;const s=T[i],t=tgt();d.querySelector('.jm').src=`/img/pose/${s[1]}.webp`;d.querySelector('h2').textContent=s[2];d.querySelector('.jt').textContent=s[3];d.querySelector('.jc').textContent=`${ar(i+1)} من ${ar(T.length)}`;d.querySelector('.jp').hidden=!i;d.querySelector('.jn').textContent=i==T.length-1?'يلا نتفرج':i?'اللي بعده':'يلا بينا';
-  if(t){const r=t.getBoundingClientRect(),room=innerHeight-d.querySelector('.jb').offsetHeight-60,hd=$('.top').offsetHeight;scrollTo({top:scrollY+r.top-hd-Math.max(14,(room-hd-r.height)/2),behavior:'instant'})}else scrollTo({top:0,behavior:'instant'});
-  place();const m=d.querySelector('.jm');m.style.animation='none';m.offsetWidth;m.style.animation='';d.querySelector('.jn').focus({preventScroll:true})};
- const end=()=>{d.close();d.remove();d=null;removeEventListener('resize',place);removeEventListener('scroll',place);if(location.hash=='#tour')history.replaceState(0,'',location.pathname);scrollTo({top:0,behavior:'instant'});from?.focus?.({preventScroll:true})};
- const start=()=>{if(d)return;from=document.activeElement;q.value='';show(false);d=document.createElement('dialog');d.className='jo';d.setAttribute('aria-labelledby','th');d.innerHTML='<div class="ring"></div><div class="jb"><img class="jm" alt="" width="150" height="150"><div aria-live="polite"><h2 id="th"></h2><p class="jt"></p></div><div class="jx"><span class="jc"></span><button class="jq">اقفل</button><button class="btn wh sm jp">رجوع</button><button class="btn sm jn"></button></div></div>';document.body.append(d);ring=d.querySelector('.ring');
-  d.querySelector('.jn').onclick=()=>i==T.length-1?end():go(i+1);d.querySelector('.jp').onclick=()=>go(i-1);d.querySelector('.jq').onclick=end;d.addEventListener('cancel',e=>{e.preventDefault();end()});d.onkeydown=e=>{if(e.key=='ArrowLeft'&&i<T.length-1)go(i+1);if(e.key=='ArrowRight'&&i)go(i-1)};
-  d.showModal();addEventListener('resize',place);addEventListener('scroll',place,{passive:true});go(0)};
- $('#tour').onclick=start;const hs=()=>location.hash=='#tour'&&start();addEventListener('hashchange',hs);hs()}}
+ // قضية النهارده: ترشيح واحد بيتغيّر كل يوم
+ const day=$('#day');if(day){const L=cards.filter(c=>c.dataset.k!='channels'&&!c.querySelector('a[href^="/"]')),n=Math.floor((Date.now()+72e5)/864e5),c=L[n*5%L.length].cloneNode(true);c.hidden=false;day.append(c)}
+ const uq=new URLSearchParams(location.search).get('q');if(uq){q.value=uq;run()}
+ if(location.hash=='#tour')location.replace('/tour')}
+// حيطة الفيديوهات بتتحرك مع الماوس
+const wl=$('.wall');if(wl&&!still)$('.hero').onpointermove=e=>{if(e.pointerType=='touch')return;wl.style.setProperty('--mx',(e.clientX/innerWidth-.5).toFixed(3));wl.style.setProperty('--my',(e.clientY/innerHeight-.5).toFixed(3))};
+// ظهور هادي مع السكرول
+if(!still){const ro=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.target.classList.add('in-v');ro.unobserve(x.target)}}),{rootMargin:'0px 0px -8% 0px'});$$('.kind,.fld,.ow,.dayw,.brd .in>*').forEach(e=>{if(e.getBoundingClientRect().top>innerHeight){e.classList.add('rv');ro.observe(e)}})}}

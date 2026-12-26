@@ -148,11 +148,11 @@ math|PLZHQObOWTQDPD3MizzM2xVFitgF8hE_ab|fNk_zzaMoSs|Essence of linear algebra|3B
 math|PLE7DDD91010BC51F8|7UJ4CFRGd-U|MIT 18.06 Linear Algebra|MIT OpenCourseWare|en|36|عايز المادة كاملة بمحاضراتها|كورس الجامعة من ٢٠٠٥، والمادة متغيرتش.
 math|PLyQSN7X0ro203puVhQsmCj9qhlFQ-As8e|wWnfJ0-xXRE|8.01x: Classical Mechanics|Walter Lewin|en|40|عايز تحب الفيزيا|محاضرات ميكانيكا كاملة بتجارب قدام الطلبة.
 science|PLzcK7AwShFBnbamRNQ0gutvxWpD0Eis8y|uroXj291Z9I|الفيزياء من الصفر|شرفشتاين|ar|24|عايز فيزيا بالعربي ومن الأول|سلسلة مرتبة من دكتور في كلية العلوم.
-tech|PLUl4u3cNGP63WbdFxL8giv4yhgdMGaZNA|nykOeWgQcHM|6.0001 Python من MIT|MIT OpenCourseWare|en|38|هتبدأ برمجة وبتحب الأساس|مقدمة علوم حاسب وبايثون لناس عمرها ما كتبت كود.
+tech|PLUl4u3cNGP63WbdFxL8giv4yhgdMGaZNA|nykOeWgQcHM|MIT 6.0001: Python|MIT OpenCourseWare|en|38|هتبدأ برمجة وبتحب الأساس|مقدمة علوم حاسب وبايثون لناس عمرها ما كتبت كود.
 tech|PLZHQObOWTQDNU6R1_67000Dx_ZCJB-3pi|aircAruvnKk|Neural networks|3Blue1Brown|en|10|بتستخدم الـAI ومش عارف جواه إيه|الشبكات العصبية بالرسم، من أول نيورون.
 design|PLjEaoINr3zgGUwGwXlj9kBe7TrVWNjkyv|-tbSCMbJA6o|Blender Donut Tutorial (2025)|Blender Guru|en|8|هتفتح بلندر لأول مرة|هتطلع منها بدوناتس 3D، وفاهم البرنامج.
 design|PLrZ2zKOtC_-Cq79N5f2OFKJo-lrjXwvod|WKb3mRkgTwg|Learn Fusion 360 in 30 Days|Product Design Online|en|32|عايز تصمم قطعة وتطبعها|درس كل يوم لمدة شهر، للمبتدئ خالص.
-languages|PLs7zUO7VPyJ5DV1iBRgSw2uDl832n0bLg|abFz6JgOMCk|Nicos Weg (A1 لحد B1)|DW Deutsch lernen|en|232|هتبدأ ألماني من الصفر|مسلسل كامل بتتعلم منه وإنت بتتابع نيكو.
+languages|PLs7zUO7VPyJ5DV1iBRgSw2uDl832n0bLg|abFz6JgOMCk|Nicos Weg A1–B1|DW Deutsch lernen|en|232|هتبدأ ألماني من الصفر|مسلسل كامل بتتعلم منه وإنت بتتابع نيكو.
 languages|PLk1fjOl39-53Sy0xxIHKnQoZLHWb8rbl9|N6nCMvY7br0|Slow German|Easy German|en|84|بتفهم المكتوب ومش بتلحق الكلام|ألماني بطيء وواضح للمبتدئ والمتوسط.
 languages|PLcetZ6gSk96_IQnT7zKUjp7GtQeeGDI1a|elOvSr5FyxE|Real Easy English|BBC Learning English|en|63|عايز تدرّب ودنك|حوارات إنجليزي سهلة وحقيقية، حلقة في السكة.
 '''
